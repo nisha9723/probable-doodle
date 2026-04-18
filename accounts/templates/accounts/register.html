@@ -1,0 +1,868 @@
+{% extends "main/base.html" %}
+
+{% block extra_head %}
+
+{% endblock extra_head %}
+
+{% block navbar %}
+{% endblock navbar %}
+
+{% block content %}
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:      '#FAF7F2',
+            parchment:  '#F2EDE4',
+            olive:      '#6B7C5C',
+            oliveDark:  '#4E5C41',
+            oliveLight: '#8FA07A',
+            oliveXLight:'#E8EDE2',
+            bark:       '#8C6E52',
+            sand:       '#C9B99A',
+            charcoal:   '#2C2C2C',
+            muted:      '#7A7268',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            body:    ['Lato', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'Lato', sans-serif; background-color: #F2EDE4; color: #2C2C2C; min-height: 100vh; }
+    h1, h2, .font-display { font-family: 'Playfair Display', serif; }
+
+    /* Left panel atmospheric bg */
+    .panel-bg {
+      background-color: #2C2C2C;
+      background-image:
+        radial-gradient(ellipse 80% 70% at 30% 50%, rgba(107,124,92,0.40) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(140,110,82,0.22) 0%, transparent 55%);
+    }
+    .panel-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    /* Input styling */
+    .field-wrap { position: relative; }
+    .field-wrap input {
+      width: 100%;
+      padding: 14px 14px 14px 44px;
+      background: #FAF7F2;
+      border: 1.5px solid #D9CFBF;
+      border-radius: 12px;
+      font-family: 'Lato', sans-serif;
+      font-size: 14px;
+      color: #2C2C2C;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-wrap input::placeholder { color: #A89F95; }
+    .field-wrap input:focus {
+      border-color: #6B7C5C;
+      box-shadow: 0 0 0 3px rgba(107,124,92,0.12);
+    }
+    .field-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #A89F95;
+      font-size: 15px;
+      pointer-events: none;
+      transition: color 0.2s;
+    }
+    .field-wrap input:focus ~ .field-icon { color: #6B7C5C; }
+
+    /* Toggle password eye */
+    .eye-btn {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #A89F95;
+      font-size: 15px;
+      padding: 0;
+      transition: color 0.2s;
+    }
+    .eye-btn:hover { color: #6B7C5C; }
+
+    /* Password strength bar */
+    .strength-bar-track {
+      height: 4px;
+      background: #E3DDD5;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .strength-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      background: #6B7C5C;
+      color: #FAF7F2;
+      font-family: 'Lato', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+    .btn-submit:hover { background: #4E5C41; }
+    .btn-submit:active { transform: scale(0.985); }
+
+    /* Card fade-up animation */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card-anim { animation: fadeUp 0.55s cubic-bezier(.22,.68,0,1.2) both; }
+
+    /* Decorative circles */
+    .deco-circle {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(143,160,122,0.15);
+      pointer-events: none;
+    }
+
+    /* ---- RIGHT PANEL ---- */
+    .right-panel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 3rem;
+        background: #F5F0E8;
+    }
+
+    .form-box {
+        width: 100%;
+        max-width: 440px;
+    }
+.form-eyebrow {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #C1684C;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .form-eyebrow::before {
+        content: '';
+        display: block;
+        width: 20px;
+        height: 1px;
+        background: #C1684C;
+    }
+
+    .form-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.6rem;
+        font-weight: 300;
+        line-height: 1.1;
+        color: #3B2B1F;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-title em {
+        font-style: italic;
+        color: #C1684C;
+    }
+
+    .form-subtitle {
+        font-size: 0.83rem;
+        color: #B8956A;
+        font-weight: 300;
+        margin-bottom: 2.5rem;
+        line-height: 1.7;
+    }
+
+    /* Fields */
+    .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    .field label {
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #7A5C3E;
+    }
+
+    .input-wrap {
+        position: relative;
+    }
+
+    .input-wrap>i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #B8956A;
+        font-size: 14px;
+        pointer-events: none;
+        transition: color 0.2s;
+    }
+
+    .input-wrap input {
+        width: 100%;
+        height: 48px;
+        padding: 0 14px 0 40px;
+        background: #EDE5D4;
+        border: 1px solid rgba(184, 149, 106, 0.3);
+        border-radius: 2px;
+        font-family: 'Jost', sans-serif;
+        font-size: 0.88rem;
+        font-weight: 400;
+        color: #3B2B1F;
+        outline: none;
+        transition: border-color 0.2s, background 0.2s;
+    }
+
+    .input-wrap input::placeholder {
+        color: #B8956A;
+        font-weight: 300;
+    }
+
+    .input-wrap input:focus {
+        border-color: #C1684C;
+        background: #F5F0E8;
+        box-shadow: 0 0 0 3px rgba(193, 104, 76, 0.1);
+    }
+
+    .input-wrap input:focus+i,
+    .input-wrap:focus-within i {
+        color: #C1684C;
+    }
+
+    .input-wrap .toggle-pw {
+        position: absolute;
+        right: 14px;
+        transform: translateY(50%);
+        color: #B8956A;
+        font-size: 16px;
+        cursor: pointer;
+        pointer-events: all;
+        transition: color 0.2s;
+        background: none;
+        border: none;
+        padding: 0;
+    }
+
+    .input-wrap .toggle-pw:hover {
+        color: #C1684C;
+    }
+
+    .input-wrap input.has-toggle {
+        padding-right: 40px;
+    }
+
+     /* Submit */
+    .btn-register {
+        width: 100%;
+        height: 50px;
+        background: #C1684C;
+        color: #F5F0E8;
+        border: none;
+        border-radius: 2px;
+        font-family: 'Jost', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-register:hover {
+        background: #a8573d;
+        transform: translateY(-1px);
+    }
+
+    .btn-register:active {
+        transform: translateY(0);
+    }
+
+    .btn-register:disabled {
+        background: #D9CABA;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+     /* Divider */
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(184, 149, 106, 0.25);
+    }
+
+    .divider span {
+        font-size: 0.72rem;
+        color: #B8956A;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    /* ---- LEFT PANEL ---- */
+    .left-panel {
+        background: #2A1E15;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 3.5rem;
+        min-height: 100vh;
+    }
+
+    /* Submit */
+    .btn-register {
+        width: 100%;
+        height: 50px;
+        background: #C1684C;
+        color: #F5F0E8;
+        border: none;
+        border-radius: 2px;
+        font-family: 'Jost', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-register:hover {
+        background: #a8573d;
+        transform: translateY(-1px);
+    }
+
+    .btn-register:active {
+        transform: translateY(0);
+    }
+
+    .btn-register:disabled {
+        background: #D9CABA;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Divider */
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 3rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(184, 149, 106, 0.25);
+    }
+
+    .divider span {
+        font-size: 0.72rem;
+        color: #B8956A;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    /* Social */
+    .social-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+    }
+
+    .btn-social {
+        height: 44px;
+        border: 1px solid rgba(184, 149, 106, 0.3);
+        border-radius: 2px;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        font-family: 'Jost', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 400;
+        color: #7A5C3E;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-social:hover {
+        border-color: #C1684C;
+        color: #C1684C;
+        background: rgba(193, 104, 76, 0.04);
+    }
+
+    .btn-social i {
+        font-size: 15px;
+    }
+
+    /* Login link */
+    .login-link {
+        text-align: center;
+        font-size: 0.8rem;
+        color: #B8956A;
+    }
+
+    .login-link a {
+        color: #C1684C;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+
+     /* Responsive */
+    @media (max-width: 900px) {
+        body {
+            grid-template-columns: 1fr;
+        }
+
+        .left-panel {
+            display: none;
+        }
+
+        .right-panel {
+            padding: 3rem 1.5rem;
+        }
+    }
+
+    /* Error / success states */
+    .field-wrap input.error  { border-color: #C0392B; }
+    .field-wrap input.success { border-color: #6B7C5C; }
+    .msg { font-size: 12px; margin-top: 5px; display: none; }
+    .msg.show { display: block; }
+    .msg.error   { color: #C0392B; }
+    .msg.success { color: #6B7C5C; }
+
+    .divider { width: 40px; height: 3px; background: #8FA07A; border-radius: 999px; }
+  </style>
+</head>
+<body class="flex items-stretch min-h-screen">
+
+<div class="flex gap-5 px-10 py-20 bg-parchment">
+<!-- ═══════════════════ LEFT PANEL ═══════════════════ -->
+<div class="w-1/2 max-w-d bg-green shadow-md p-6 mr-6 panel-bg hidden lg:flex relative flex-col justify-between px-6 py-16 min-h-screen p-14 overflow-hidden">
+
+  <!-- Deco circles -->
+  <div class="deco-circle" style="width:420px;height:420px;top:-100px;left:-120px;"></div>
+  <div class="deco-circle" style="width:260px;height:260px;bottom:60px;right:-80px;"></div>
+
+  <!-- Logo -->
+  <a href="photoplat.html" class="relative z-10 flex items-center gap-2">
+    <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-olive">
+      <i class="fa fa-camera text-cream" style="font-size:14px;"></i>
+    </span>
+    <span style="font-family:'Playfair Display',serif;font-size:20px;color:#FAF7F2;">photo<span style="color:#8FA07A;">plat</span></span>
+  </a>
+
+  <!-- Mid content -->
+  <div class="relative z-10">
+    <div class="divider mb-6"></div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:38px;line-height:1.15;color:#FAF7F2;" class="mb-5">
+      Share your lens<br/>with the world.
+    </h2>
+    <p style="font-family:'Lato',sans-serif;font-size:15px;color:rgba(201,185,154,0.85);line-height:1.75;" class="mb-10 max-w-xs">
+      Join thousands of photographers already earning on Photoplat. List your services, set your schedule, and get booked.
+    </p>
+
+    <!-- 3 micro-stats -->
+    <div class="flex flex-col gap-5">
+      <div class="flex items-center gap-4">
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-olive/30">
+          <i class="fa fa-users" style="color:#8FA07A;font-size:14px;"></i>
+        </span>
+        <div>
+          <p style="font-family:'Lato',sans-serif;font-size:18px;font-weight:700;color:#FAF7F2;">3,200+</p>
+          <p style="font-family:'Lato',sans-serif;font-size:12px;color:rgba(201,185,154,0.7);">Active photographers</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-olive/30">
+          <i class="fa fa-calendar-check-o" style="color:#8FA07A;font-size:14px;"></i>
+        </span>
+        <div>
+          <p style="font-family:'Lato',sans-serif;font-size:18px;font-weight:700;color:#FAF7F2;">18,000+</p>
+          <p style="font-family:'Lato',sans-serif;font-size:12px;color:rgba(201,185,154,0.7);">Sessions booked</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-olive/30">
+          <i class="fa fa-star" style="color:#8FA07A;font-size:14px;"></i>
+        </span>
+        <div>
+          <p style="font-family:'Lato',sans-serif;font-size:18px;font-weight:700;color:#FAF7F2;">4.8 / 5</p>
+          <p style="font-family:'Lato',sans-serif;font-size:12px;color:rgba(201,185,154,0.7);">Average photographer rating</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom note -->
+  <p style="font-family:'Lato',sans-serif;font-size:12px;color:rgba(201,185,154,0.45);" class="relative z-10">
+    &copy; 2026 Photoplat. All rights reserved.
+  </p>
+</div>
+
+
+<!-- ═══════════════════ RIGHT PANEL — FORM ═══════════════════ -->
+<div class="flex-1 flex items-center justify-between px-6 py-16 bg-parchment mr-6">
+  <form class="card-anim w-3/4 max-w-md shadow-lg p-6" method="post" action="{% url 'register' %}">
+      {% csrf_token %} 
+    <!-- Mobile logo -->
+    <a href="photoplat.html" class="lg:hidden flex items-center gap-2 mb-10 justify-center">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-olive">
+        <i class="fa fa-camera text-cream" style="font-size:13px;"></i>
+      </span>
+      <span style="font-family:'Playfair Display',serif;font-size:18px;color:#2C2C2C;">photo<span style="color:#6B7C5C;">plat</span></span>
+    </a>
+
+    <!-- Heading -->
+    <div class="mb-8">
+      <div class="divider mb-4"></div>
+      <h1 style="font-family:'Playfair Display',serif;font-size:32px;color:#2C2C2C;line-height:1.2;" class="mb-2">
+        Create your account
+      </h1>
+      <p style="font-family:'Lato',sans-serif;font-size:14px;color:#7A7268;line-height:1.6;">
+        Start listing your photography services today. It's free.
+      </p>
+    </div>
+
+  <div class="field-group">
+    
+      <!-- Email -->
+      <div class="field mb-5">
+        <label style="font-family:'Lato',sans-serif;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7A7268;" class="block mb-2">Email address</label>
+        <div class="field-wrap">
+          <input type="email" id="email" placeholder="you@example.com" autocomplete="email"/>
+          <i class="fa fa-envelope field-icon"></i>
+        </div>
+        <p class="msg error" id="emailMsg"></p>
+      </div>
+  </div>
+
+      <!-- Password -->
+      <div class="field mb-2">
+        <label style="font-family:'Lato',sans-serif;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7A7268;" class="block mb-2">Password</label>
+        <div class="field-wrap">
+          <input type="password" id="password" placeholder="At least 8 characters" autocomplete="new-password"/>
+          <i class="fa fa-lock field-icon"></i>
+          <button type="button" class="eye-btn" id="togglePwd" tabindex="-1">
+            <i class="fa fa-eye-slash" id="eyeIcon1"></i>
+          </button>
+        </div>
+        <!-- Strength bar -->
+        <div class="strength-bar-track mt-2">
+          <div class="strength-bar-fill" id="strengthBar"></div>
+        </div>
+        <p style="font-family:'Lato',sans-serif;font-size:11px;color:#A89F95;margin-top:4px;" id="strengthLabel"></p>
+        <p class="msg error" id="pwdMsg"></p>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="field mb-2">
+        <label style="font-family:'Lato',sans-serif;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#7A7268;" class="block mb-2 mt-5">Confirm password</label>
+        <div class="field-wrap">
+          <input type="password" id="confirmPwd" placeholder="Repeat your password" autocomplete="new-password"/>
+          <i class="fa fa-lock field-icon"></i>
+          <button type="button" class="eye-btn" id="toggleConfirm" tabindex="-1">
+            <i class="fa fa-eye-slash" id="eyeIcon2"></i>
+          </button>
+        </div>
+        <div class="field-error" id="confirm-error">
+            <i class="fa fa-exclamation-circle"></i> Passwords do not match.
+        </div>
+        <p class="msg" id="confirmMsg"></p>
+      </div>
+
+      <!-- Terms -->
+        <div class="terms-row">
+            <input type="checkbox" id="terms" />
+            <label for="terms">
+                I agree to PhotoPlat's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I
+                confirm that I am at least 18 years old.
+            </label>
+        </div>
+
+
+      <!-- Submit -->
+      <button type="submit" class="btn-register" id="submit-btn">
+        <i class="fa fa-camera"></i> Create Photographer Account
+      </button>
+ 
+
+      <!---Divider -->
+      <div class="divider"><span>or register with</span></div>
+
+      <!-- Social -->
+        <div class="social-row">
+            <button class="btn-social"><i class="fa fa-google"></i> Google</button>
+            <button class="btn-social"><i class="fa fa-facebook"></i> Facebook</button>
+        </div>
+
+        <!-- Login link -->
+        <div class="login-link">
+            Already registered? <a href="{% url 'login_page' %}">Login to your account</a>
+        </div>
+
+  </form>
+
+    
+  </div>
+</div>
+</div>
+
+
+<script>
+  const emailEl = document.getElementById('email');
+  /* ── Toggle password visibility ── */
+  function toggleVis(inputId, iconId) {
+    const inp  = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      icon.className = 'fa fa-eye';
+    } else {
+      inp.type = 'password';
+      icon.className = 'fa fa-eye-slash';
+    }
+  }
+  document.getElementById('togglePwd').addEventListener('click', () => toggleVis('password', 'eyeIcon1'));
+  document.getElementById('toggleConfirm').addEventListener('click', () => toggleVis('confirmPwd', 'eyeIcon2'));
+
+  /* ── Password strength ── */
+  const strengthBar   = document.getElementById('strengthBar');
+  const strengthLabel = document.getElementById('strengthLabel');
+  const levels = [
+    { label: '',         color: '',          pct: 0   },
+    { label: 'Weak',     color: '#C0392B',   pct: 25  },
+    { label: 'Fair',     color: '#E67E22',   pct: 50  },
+    { label: 'Good',     color: '#C9A94A',   pct: 75  },
+    { label: 'Strong',   color: '#6B7C5C',   pct: 100 },
+  ];
+
+  function calcStrength(v) {
+    let score = 0;
+    if (v.length >= 8)  score++;
+    if (/[A-Z]/.test(v)) score++;
+    if (/[0-9]/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    return v.length === 0 ? 0 : score;
+  }
+
+  document.getElementById('password').addEventListener('input', function() {
+    const s = calcStrength(this.value);
+    const l = levels[s];
+    strengthBar.style.width      = l.pct + '%';
+    strengthBar.style.background = l.color;
+    strengthLabel.textContent    = l.label;
+    strengthLabel.style.color    = l.color;
+    checkConfirm();
+  });
+
+  /* ── Live confirm match ── */
+  function checkConfirm() {
+    const p = document.getElementById('password').value;
+    const c = document.getElementById('confirmPwd').value;
+    const msg = document.getElementById('confirmMsg');
+    if (!c) { msg.className = 'msg'; msg.textContent = ''; return; }
+    if (p === c) {
+      msg.className = 'msg success show';
+      msg.textContent = '✓ Passwords match';
+      document.getElementById('confirmPwd').className = 'success';
+    } else {
+      msg.className = 'msg error show';
+      msg.textContent = 'Passwords do not match';
+      document.getElementById('confirmPwd').className = 'error';
+    }
+  }
+  document.getElementById('confirmPwd').addEventListener('input', checkConfirm);
+
+  function validate() {
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value);
+        const pwOk = passwordEl.value.length >= 8;
+        const matchOk = confirmEl.value === passwordEl.value && confirmEl.value !== '';
+        const termsOk = termsEl.checked;
+        submitBtn.disabled = !(emailOk && pwOk && matchOk && termsOk);
+    }
+
+  /* ── Form validation ── */
+  function showErr(id, text) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg error show';
+  }
+  function clearMsg(id) {
+    const el = document.getElementById(id);
+    el.className = 'msg';
+    el.textContent = '';
+  }
+
+  document.getElementById('regForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    let valid = true;
+
+    const email   = document.getElementById('email').value.trim();
+    const pwd     = document.getElementById('password').value;
+    const confirm = document.getElementById('confirmPwd').value;
+    const terms   = document.getElementById('terms').checked;
+
+    clearMsg('emailMsg'); clearMsg('pwdMsg'); clearMsg('confirmMsg'); clearMsg('termsMsg');
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showErr('emailMsg', 'Please enter a valid email address.');
+      document.getElementById('email').classList.add('error');
+      valid = false;
+    } else {
+      document.getElementById('email').classList.remove('error');
+    }
+
+    if (pwd.length < 8) {
+      showErr('pwdMsg', 'Password must be at least 8 characters.');
+      document.getElementById('password').classList.add('error');
+      valid = false;
+    } else {
+      document.getElementById('password').classList.remove('error');
+    }
+
+    if (pwd !== confirm) {
+      showErr('confirmMsg', 'Passwords do not match.');
+      document.getElementById('confirmPwd').classList.add('error');
+      valid = false;
+    }
+
+    if (!terms) {
+      showErr('termsMsg', 'You must agree to the terms to continue.');
+      valid = false;
+    }
+
+    if (valid) {
+      const btn = document.querySelectorAll('.btn-submit');
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.target); 
+        const isHidden = target.type === 'password';
+        target.type = isHidden ? 'text' : 'password';
+        btn.querySelector('i').className = isHidden ? 'fa fa-eye' : 'fa fa-eye-slash';    
+      });
+        this.submit();  
+    }
+  });
+
+  emailEl.addEventListener('blur', () => {
+        const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value);
+        const err = document.getElementById('email-error');
+        if (emailEl.value) err.classList.toggle('visible', !ok);
+    });
+    emailEl.addEventListener('input', () => {
+        document.getElementById('email-error').classList.remove('visible');
+        validate();
+    });
+
+    passwordEl.addEventListener('input', () => {
+        updateStrength(passwordEl.value);
+        document.getElementById('password-error').classList.remove('visible');
+        validate();
+    });
+    passwordEl.addEventListener('blur', () => {
+        if (passwordEl.value && passwordEl.value.length < 8)
+            document.getElementById('password-error').classList.add('visible');
+    });
+
+    confirmEl.addEventListener('input', () => {
+        document.getElementById('confirm-error').classList.remove('visible');
+        validate();
+    });
+    confirmEl.addEventListener('blur', () => {
+        if (confirmEl.value && confirmEl.value !== passwordEl.value)
+            document.getElementById('confirm-error').classList.add('visible');
+    });
+
+    termsEl.addEventListener('change', validate);
+
+    document.querySelectorAll('.toggle-pw').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.dataset.target);
+            const isHidden = target.type === 'password';
+            target.type = isHidden ? 'text' : 'password';
+            btn.querySelector('i').className = isHidden ? 'fa fa-eye' : 'fa fa-eye-slash';
+        });
+          
+    });
+</script>
+</body>
+</html>
+{% endblock content %}
+
+
+
+{% block footer %}
+{% endblock footer %}

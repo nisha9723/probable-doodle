@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Photoplat — Find Photographers Near You</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display + Lato -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+
+  <!-- Font Awesome 4.7 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:   '#FAF7F2',
+            parchment: '#F2EDE4',
+            olive:   '#6B7C5C',
+            oliveDark: '#4E5C41',
+            oliveLight: '#8FA07A',
+            oliveXLight: '#E8EDE2',
+            bark:    '#8C6E52',
+            sand:    '#C9B99A',
+            charcoal:'#2C2C2C',
+            muted:   '#7A7268',
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            body:    ['Lato', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Lato', sans-serif; background-color: #FAF7F2; color: #2C2C2C; }
+    h1, h2, h3, .font-display { font-family: 'Playfair Display', serif; }
+
+    /* Hero background texture */
+    .hero-bg {
+      background-color: #2C2C2C;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 60% 40%, rgba(107,124,92,0.35) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 20% 70%, rgba(140,110,82,0.2) 0%, transparent 60%);
+    }
+
+    /* Subtle grain overlay */
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    /* Nav link hover */
+    .nav-link { transition: color 0.2s; }
+    .nav-link:hover { color: #6B7C5C; }
+
+    /* Search card */
+    .search-card {
+      background: rgba(250,247,242,0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    /* Photographer card hover */
+    .photo-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .photo-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(44,44,44,0.12); }
+
+    /* Tag pill */
+    .tag { background: #E8EDE2; color: #4E5C41; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; }
+
+    /* Rating star */
+    .star { color: #C9A94A; }
+
+    /* CTA button */
+    .btn-olive { background: #6B7C5C; color: #FAF7F2; transition: background 0.2s; }
+    .btn-olive:hover { background: #4E5C41; }
+
+    /* Footer */
+    .footer-bg { background: #2C2C2C; }
+
+    /* Animate cards on load */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .photo-card { animation: fadeUp 0.5s ease both; }
+    .photo-card:nth-child(1) { animation-delay: 0.05s; }
+    .photo-card:nth-child(2) { animation-delay: 0.12s; }
+    .photo-card:nth-child(3) { animation-delay: 0.19s; }
+    .photo-card:nth-child(4) { animation-delay: 0.26s; }
+    .photo-card:nth-child(5) { animation-delay: 0.33s; }
+    .photo-card:nth-child(6) { animation-delay: 0.40s; }
+
+    select { appearance: none; -webkit-appearance: none; }
+
+    .divider { width: 48px; height: 3px; background: #6B7C5C; border-radius: 999px; }
+  </style>
+
+  {% block extra_head %}
+  {% endblock extra_head %}
+
+</head>
+<body class="antialiased">
+    {% block navbar %}
+<!-- ═══════════════════════════════════════════
+     NAVBAR
+═══════════════════════════════════════════ -->
+<nav class="sticky top-0 z-50 bg-cream border-b border-sand/40 shadow-sm">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 flex items-center justify-between h-16">
+
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-2">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-olive">
+        <i class="fa fa-camera text-cream" style="font-size:14px;"></i>
+      </span>
+      <span class="font-display text-xl font-semibold text-charcoal tracking-tight">photo<span class="text-olive">plat</span></span>
+    </a>
+
+    <!-- Desktop links -->
+    <div class="hidden md:flex items-center gap-8 font-body text-sm font-400 text-muted">
+      <a href="#" class="nav-link">Browse</a>
+      <a href="#" class="nav-link">How it works</a>
+      <a href="#" class="nav-link">For Photographers</a>
+      <a href="#" class="nav-link">Pricing</a>
+    </div>
+
+    <!-- Auth -->
+    <div class="flex items-center gap-3">
+      <a href="#" class="hidden md:inline text-sm font-body text-muted nav-link">Sign in</a>
+      <a href="#" class="btn-olive text-sm font-body font-700 px-4 py-2 rounded-full">Join free</a>
+    </div>
+  </div>
+</nav>
+    {% endblock navbar %}
+
+  {% block content %}
+  {% endblock content %}
+
+
+    {% block footer %}
+<!-- ═══════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════ -->
+<footer class="footer-bg text-sand/70">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 py-14">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
+
+      <!-- Brand -->
+      <div class="col-span-2 md:col-span-1">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-olive">
+            <i class="fa fa-camera text-cream" style="font-size:13px;"></i>
+          </span>
+          <span class="font-display text-lg text-cream">photo<span class="text-oliveLight">plat</span></span>
+        </div>
+        <p class="font-body text-xs leading-relaxed mb-5">The simplest way to find and book talented photographers wherever you are.</p>
+        <div class="flex gap-3">
+          <a href="#" class="w-8 h-8 rounded-full border border-sand/20 flex items-center justify-center hover:border-oliveLight transition-colors">
+            <i class="fa fa-instagram text-sand/70" style="font-size:13px;"></i>
+          </a>
+          <a href="#" class="w-8 h-8 rounded-full border border-sand/20 flex items-center justify-center hover:border-oliveLight transition-colors">
+            <i class="fa fa-twitter text-sand/70" style="font-size:13px;"></i>
+          </a>
+          <a href="#" class="w-8 h-8 rounded-full border border-sand/20 flex items-center justify-center hover:border-oliveLight transition-colors">
+            <i class="fa fa-facebook text-sand/70" style="font-size:13px;"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Platform -->
+      <div>
+        <h5 class="font-body text-xs font-700 uppercase tracking-widest text-cream mb-4">Platform</h5>
+        <ul class="font-body text-sm space-y-2">
+          <li><a href="#" class="hover:text-oliveLight transition-colors">Browse photographers</a></li>
+          <li><a href="#" class="hover:text-oliveLight transition-colors">How it works</a></li>
+          <li><a href="#" class="hover:text-oliveLight transition-colors">Pricing</a></li>
+          <li><a href="#" class="hover:text-oliveLight transition-colors">Gift cards</a></li>
+        </ul>
+      </div>
+
+      <!-- Photographers -->
+      <div>
+        <h5 class="font-body text-xs font-700 uppercase tracking-widest text-cream mb-4">Photographers</h5>
+        <ul class="font-body text-sm space-y-2">
+          <li><a href="#" class="hover:text-oliveLight transition-colors">Join as a pro</a></li>
+          <li><a href="#" class="hover:text-oliveLight transition-colors">Pro resources</a></li>
+          <li><a href="#" class="hover:text-oliveLight transition-colors">Community</a></li>
+          <li><a href="#" class="hover:text-oliveLight transition-colors">Success stories</a></li>
+        </ul>
+      </div>
+
+      <!-- Support -->
+      <div>
+        <h5 class="font-body text-xs font-700 uppercase tracking-widest text-cream mb-4">Support</h5>
+        <ul class="font-body text-sm space-y-2">
+          <li><a href="#" class="hover:text-oliveLight transition-colors">Help centre</a></li>
+          <li><a href="#" class="hover:text-oliveLight transition-colors">Safety</a></li>
+          <li><a href="#" class="hover:text-oliveLight transition-colors">Privacy policy</a></li>
+          <li><a href="#" class="hover:text-oliveLight transition-colors">Terms of service</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="border-t border-sand/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p class="font-body text-xs">&copy; 2026 Photoplat. All rights reserved.</p>
+      <p class="font-body text-xs">Made with <i class="fa fa-heart text-olive" style="font-size:10px;"></i> for every moment worth capturing.</p>
+    </div>
+  </div>
+</footer>
+    {% endblock footer %}
+
+    {% block base_scripts %}
+    <script src="https://cdn.tailwindcss.com"></script>
+    {% endblock base_scripts %}
+
+    {% block extra_scripts %}
+    {% endblock extra_scripts %}
+
+</body>
+</html>
